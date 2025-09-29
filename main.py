@@ -1,20 +1,30 @@
 class Worker:
-    def __init__(self, name, salary):
-        self.name = name
-        self.salary = salary
+    def __init__(self):
+        self.name = None
+        self.salary = None
 
-    def PrintWorker(self):
+    def fromStr(self, str):
+        data = str.split('"')
+        self.name = data[1]
+        self.salary = int(data[2])
+
+    def printWorker(self):
         print(f"Имя: {self.name}")
         print(f"Зарплата: {self.salary}")
         print("----------------------------------------")
 
 
 class Driver(Worker):
-    def __init__(self, name, salary, car):
-        super().__init__(name, salary)
-        self.car = car
+    def __init__(self):
+        super().__init__()
+        self.car = None
 
-    def PrintWorker(self):
+    def fromStr(self, str):
+        super().fromStr(str)
+        data = str.split('"')
+        self.car = data[3]
+
+    def printWorker(self):
         print(f"Имя: {self.name}")
         print(f"Зарплата: {self.salary}")
         print(f"Машина: {self.car}")
@@ -22,11 +32,16 @@ class Driver(Worker):
 
 
 class SpecWorker(Worker):
-    def __init__(self, name, salary, tool):
-        super().__init__(name, salary)
-        self.tool = tool
+    def __init__(self):
+        super().__init__()
+        self.tool = None
 
-    def PrintWorker(self):
+    def fromStr(self, str):
+        super().fromStr(str)
+        data = str.split('"')
+        self.tool = data[3]
+
+    def printWorker(self):
         print(f"Имя: {self.name}")
         print(f"Зарплата: {self.salary}")
         print(f"Инструмент: {self.tool}")
@@ -34,54 +49,48 @@ class SpecWorker(Worker):
 
 
 class FileReader:
-    def __init__(self):
-        self.lines = []
-
-    def ReadTheFile(self):
+    def readTheFile(self):
         with open("./workers", 'r', encoding='utf-8') as f:
+            lines = []
             for line in f.readlines():
-                self.lines.append(line)
-        return self.lines
+                lines.append(line)
+        return lines
 
 
-class WorkerMaker:
+def manageNewWorker(line):
+    worker_type = line.split('"')[0].strip()
+    worker = None
+
+    if worker_type == "worker":
+        worker = Worker()
+    elif worker_type == "driver":
+        worker = Driver()
+    elif worker_type == "specworker":
+        worker = SpecWorker()
+
+    worker.fromStr(line)
+    return worker
+
+
+class WorkerManager:
     def __init__(self):
         self.workers = []
 
-    def ManageNewWorkers(self, lines):
-        for line in lines:
-            data = line.split('"')
-            name = data[1].strip()
-            salary = int(data[2].strip())
-            worker_type = data[0].strip()
+    def setNewWorker(self, worker):
+        self.workers.append(worker)
 
-            if worker_type == "worker":
-                worker = Worker(name, salary)
-            elif worker_type == "driver":
-                car = data[3]
-                worker = Driver(name, salary, car)
-            else:
-                tool = data[3]
-                worker = SpecWorker(name, salary, tool)
-            self.workers.append(worker)
-        return self.workers
-
-
-class WorkerShower:
-    def __init__(self, workers):
-        self.workers = workers
-
-    def ShowNewWorkers(self):
+    def showNewWorkers(self):
         for worker in self.workers:
-            worker.PrintWorker()
+            worker.printWorker()
 
 
 file_reader = FileReader()
-worker_maker = WorkerMaker()
+manager = WorkerManager()
 
-lines = file_reader.ReadTheFile()
+lines = file_reader.readTheFile()
 
-workers = worker_maker.ManageNewWorkers(lines)
+for line in lines:
+    worker = manageNewWorker(line)
+    manager.setNewWorker(worker)
 
-shower = WorkerShower(workers)
-shower.ShowNewWorkers()
+manager.showNewWorkers()
